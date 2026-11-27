@@ -106,13 +106,14 @@ ol.chain li::before{content:counter(st);font-family:var(--f-mono);font-weight:50
 .chain .val{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .chain .f{grid-column:2 / span 2;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+h3.sub{font-size:13px;font-weight:600;margin:6px 0 4px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero">
 <div class="htext">
-  <p class="byline"><b>Dr Régis Kubler</b>, Arts et Métiers Institute of Technology · Developed with the assistance of Claude Opus 5.5 (Anthropic), October 2026 · <b>Version 2.0 (18 November 2026)</b> · <a href="https://rkubler.github.io/piezopeening-coverage/docs/piezopeening_simulator_guide.pdf" target="_blank" rel="noopener">User guide (PDF)</a></p>
+  <p class="byline"><b>Dr Régis Kubler</b>, Arts et Métiers Institute of Technology · Developed with the assistance of Claude Opus 5.5 (Anthropic), October 2026 · <b>Version 2.2 (27 November 2026)</b> · <a href="https://rkubler.github.io/piezopeening-coverage/docs/piezopeening_simulator_guide.pdf" target="_blank" rel="noopener">User guide (PDF)</a></p>
   <h1>Piezopeening Coverage Simulator</h1>
   <p>A piezoelectric actuator drives a spherical tool up and down at frequency f while the CNC machine moves it along straight lines at the feed velocity V<sub>feed</sub>. The tool tip penetration follows <span class="formula">h(t) = U<sub>off</sub> + a·sin(2πf·t)</span>; each time h &gt; 0 the sphere indents the surface. The page traces every dent, counts how many times each point is hit and measures the coverage.</p>
 </div>
@@ -143,12 +144,11 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="reads">
       <div class="read"><div class="k">Lines done / total</div><div class="v" id="rLines">0</div></div>
       <div class="read"><div class="k">Impacts made</div><div class="v" id="rImp">0</div></div>
-      <div class="read hl"><div class="k">Measured coverage</div><div class="v" id="rCov">0 %</div></div>
+      <div class="read hl"><div class="k">Coverage: impacted area / initial area</div><div class="v" id="rCov">0 %</div></div>
       <div class="read th"><div class="k">Predicted coverage (1 pass, lattice)</div><div class="v" id="rCovTh">–</div></div>
-      <div class="read"><div class="k">Base time t<sub>b</sub> (98 % dented)</div><div class="v" id="rTb">–</div></div>
-      <div class="read hl"><div class="k">Coverage (NF L 06-832), can exceed 100 %</div><div class="v" id="rNF">0 %</div></div>
+      <div class="read hl"><div class="k">Weighted coverage (overlaps counted), can exceed 100 %</div><div class="v" id="rW">0 %</div></div>
     </div>
-    <p class="note">Coverage (NF L 06-832): the dented area up to the base time t<sub>b</sub> (time to dent 98 % of the measured zone); from 98 % to 100 % between t<sub>b</sub> and 1.25·t<sub>b</sub> (full coverage); 100·t / (1.25·t<sub>b</sub>) above, so 200 % is twice the time of full coverage. Time is counted in lines travelled (all lines have the same length).</p>
+    <p class="note">Two definitions are used. <b>Coverage</b>: the impacted area divided by the initial area of the measured zone; overlapping dents count once, so it cannot exceed 100 %. <b>Weighted coverage</b>: the area-weighted average of the local coverage, which is 0 % where the surface is not impacted, 100 % where it is impacted once, 200 % twice, 300 % three times, and so on; it counts the overlaps and can exceed 100 %. (The time-based coverage of the shot-peening standards does not apply to piezopeening and is not used here.)</p>
   </section>
 
   <section class="panel" aria-label="Tool kinematics">
@@ -206,10 +206,38 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="read"><div class="k"><span class="sw" id="sw2"></span>200 % (hit twice)</div><div class="v" id="lc2">–</div></div>
       <div class="read"><div class="k"><span class="sw" id="sw3"></span>300 % or more (≥ 3 hits)</div><div class="v" id="lc3">–</div></div>
     </div>
-    <p class="note">Local coverage of a point = 100 % × number of times it has been hit. The four shares add up to 100 % of the measured zone; the global coverage is everything except the 0 % share.</p>
+    <p class="note">Local coverage of a point = 100 % × number of times it has been hit. The four shares add up to 100 % of the measured zone; the global coverage is everything except the 0 % share. Their area-weighted average is the <b>weighted coverage</b> (see “Two definitions of the coverage” below).</p>
     <p class="note">Piezopeening places impacts on a regular lattice, so the number of hits per point is far more uniform than with random shot peening. A random process with the same mean would leave the share shown by the purple dots untouched.</p>
   </section>
 </div>
+
+<section class="panel" aria-label="Two definitions of the coverage">
+  <h2>Two definitions of the coverage</h2>
+  <div class="grid" style="margin:0">
+    <div>
+      <h3 class="sub">Share of the surface by local coverage (number of hits) versus passes</h3>
+      <svg class="chart" id="evoStack" viewBox="0 0 560 280" role="img" aria-label="Share of the measured zone hit 0, 1, 2 and 3 or more times versus the number of passes"></svg>
+      <div class="legend"><span><span class="sw" id="esw0"></span>0 % (no impact)</span><span><span class="sw" id="esw1"></span>100 % (hit once)</span><span><span class="sw" id="esw2"></span>200 % (hit twice)</span><span><span class="sw" id="esw3"></span>≥ 300 % (≥ 3 hits)</span></div>
+    </div>
+    <div>
+      <h3 class="sub">Coverage and weighted coverage versus passes</h3>
+      <svg class="chart" id="evoLines" viewBox="0 0 560 280" role="img" aria-label="Coverage (impacted area) and weighted coverage versus the number of passes"></svg>
+      <div class="legend"><span><span class="sw" style="background:var(--accent)"></span>coverage = impacted area / initial area (≤ 100 %)</span><span><span class="sw" style="background:var(--theory)"></span>weighted coverage = Σ (share of the area) × (local coverage)</span></div>
+    </div>
+  </div>
+  <div class="reads">
+    <div class="read hl"><div class="k">Coverage (impacted area / initial area)</div><div class="v" id="eA">–</div></div>
+    <div class="read hl"><div class="k">Weighted coverage (overlaps counted)</div><div class="v" id="eM">–</div></div>
+    <div class="read"><div class="k">Overlap: share of the dent area falling on an already impacted surface, 1 − coverage / weighted coverage</div><div class="v" id="eO">–</div></div>
+    <div class="read"><div class="k">Mean number of impacts on an impacted point, weighted coverage / coverage</div><div class="v" id="eK">–</div></div>
+  </div>
+  <ol class="chain" style="margin-top:10px">
+    <li><span class="t">Coverage</span><span class="f">C = A<sub>impacted</sub> / A<sub>0</sub>: the area impacted at least once divided by the initial area of the measured zone. Overlapping dents count once (union of the dents), so C ≤ 100 %. In terms of the shares s<sub>k</sub> of the area impacted k times: C = 1 − s<sub>0</sub>.</span></li>
+    <li><span class="t">Local coverage of a point</span><span class="f">0 % if the point has not been impacted, 100 % if impacted once, 200 % twice, 300 % three times… (100 % × k).</span></li>
+    <li><span class="t">Weighted coverage</span><span class="f">C<sub>w</sub> = Σ<sub>k</sub> s<sub>k</sub> × (100 % × k) = 0 %·s<sub>0</sub> + 100 %·s<sub>1</sub> + 200 %·s<sub>2</sub> + 300 %·s<sub>3</sub> + …, the average of the local coverage weighted by area. It is also 100 % × (sum of the dent areas) / A<sub>0</sub>. It counts the overlaps, so it can exceed 100 %; it equals C only as long as no dent overlaps another.</span></li>
+    <li><span class="t">What they tell</span><span class="f">C says whether the whole surface has been treated; C<sub>w</sub> says how much it has been hammered. Their ratio C<sub>w</sub> / C is the mean number of impacts on an impacted point, and 1 − C / C<sub>w</sub> is the share of the dent area spent on surface that was already impacted.</span></li>
+  </ol>
+</section>
 
 <div class="grid">
   <section class="panel" aria-label="Depth map">
@@ -269,7 +297,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   </section>
   <section class="panel" aria-label="Comparison">
     <h2>Piezopeening versus random impacts</h2>
-    <div class="tw"><table class="cmp">
+    <div class="tw"><table class="cmp" id="cmpTable">
       <thead><tr><th>Measured zone</th><th>Piezopeening<br>(current state)</th><th>Random, same mean<br>(final state)</th></tr></thead>
       <tbody>
         <tr><td>Coverage</td><td id="d_cov">–</td><td id="r_cov">–</td></tr>
@@ -325,9 +353,45 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 (function(){
 "use strict";
 /* ---------- parameters ---------- */
-const DEF={Dt:3, f:100, a:40, U:20, eta:1, V:16.7, p:0.8, phi:0, path:"zigzag", N:1, poff:"none", ffac:"125"};
-const FF=()=>P.ffac==="125"?1.25:1; // NF L 06-832: full coverage = FF × base time (98 %)
-function nfCov(x,area){ const F=FF(); if(x<=1) return area; if(F>1&&x<=F) return 98+2*(x-1)/(F-1); return 100*x/F; }
+/* ---------- export of the figures: PNG (canvas or SVG, as shown at this instant) and CSV (data of the charts, maps and tables) ---------- */
+const EXP={data:{}, grids:{}, prefix:"sim",
+  set(id,cols,rows){ this.data[id]={cols,rows}; },             // chart data, refreshed by the drawing functions
+  grid(id,fn){ this.grids[id]=fn; },                             // map data, computed on demand: fn() -> {cols, rows}
+  stamp(){ const d=new Date(), z=n=>String(n).padStart(2,"0"); return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()); },
+  save(blob,name){ const a=document.createElement("a"), u=URL.createObjectURL(blob); a.href=u; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(u); a.remove(); },1500); },
+  bg(){ const s=getComputedStyle(document.documentElement); return (s.getPropertyValue("--surface")||s.getPropertyValue("--bg")||"#ffffff").trim()||"#ffffff"; },
+  csvText(cols,rows){ const q=v=>{ if(v===null||v===undefined||(typeof v==="number"&&!isFinite(v))) return ""; const s=typeof v==="number"?String(+v.toPrecision(8)):String(v); return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+    return [cols.map(q).join(","), ...rows.map(r=>r.map(q).join(","))].join("\n")+"\n"; },
+  csv(id){ const d=this.grids[id]?this.grids[id]():this.data[id]; if(!d){ alert("No data yet for this figure."); return; }
+    this.save(new Blob(["﻿"+this.csvText(d.cols,d.rows)],{type:"text/csv;charset=utf-8"}), this.prefix+"_"+id+"_"+this.stamp()+".csv"); },
+  pngCanvas(cv,id){ const c=document.createElement("canvas"); c.width=cv.width; c.height=cv.height; const x=c.getContext("2d"); x.fillStyle=this.bg(); x.fillRect(0,0,c.width,c.height); x.drawImage(cv,0,0);
+    c.toBlob(b=>this.save(b,this.prefix+"_"+id+"_"+this.stamp()+".png"),"image/png"); },
+  pngSvg(svg,id){ // copy the computed styles into the clone so that the image looks like the page
+    const cl=svg.cloneNode(true), src=[svg,...svg.querySelectorAll("*")], dst=[cl,...cl.querySelectorAll("*")];
+    const props=["fill","fill-opacity","stroke","stroke-width","stroke-dasharray","stroke-opacity","opacity","font-family","font-size","font-weight","text-anchor","dominant-baseline"];
+    src.forEach((e,i)=>{ const cs=getComputedStyle(e); dst[i].setAttribute("style",props.map(p=>p+":"+cs.getPropertyValue(p)).join(";")+";"+(dst[i].getAttribute("style")||"")); });
+    const vb=svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width?svg.viewBox.baseVal:{width:svg.clientWidth,height:svg.clientHeight}, k=2, W=Math.round(vb.width*k), H=Math.round(vb.height*k);
+    cl.setAttribute("width",W); cl.setAttribute("height",H); cl.setAttribute("xmlns","http://www.w3.org/2000/svg");
+    const img=new Image(), u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)],{type:"image/svg+xml"}));
+    img.onload=()=>{ const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"); x.fillStyle=this.bg(); x.fillRect(0,0,W,H); x.drawImage(img,0,0,W,H); URL.revokeObjectURL(u);
+      c.toBlob(b=>this.save(b,this.prefix+"_"+id+"_"+this.stamp()+".png"),"image/png"); };
+    img.onerror=()=>{ URL.revokeObjectURL(u); alert("This figure could not be converted to PNG in this browser."); };
+    img.src=u; },
+  tableData(t){ const rows=[...t.querySelectorAll("tr")].map(tr=>[...tr.children].map(td=>{ const c=td.cloneNode(true); c.querySelectorAll("br").forEach(b=>b.replaceWith(" ")); return c.textContent.replace(/\s+/g," ").trim(); })); return {cols:rows[0]||[], rows:rows.slice(1)}; },
+  // add an "Export" bar under every figure listed; csv: true when the figure has data
+  init(prefix,list){ this.prefix=prefix;
+    for(const it of list){ const el=document.getElementById(it.id); if(!el) continue;
+      const bar=document.createElement("div"); bar.className="expbar";
+      const mk=(lab,fn,tip)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.title=tip; b.addEventListener("click",fn); bar.appendChild(b); };
+      bar.appendChild(Object.assign(document.createElement("span"),{textContent:"Export"}));
+      if(el.tagName==="TABLE"){ mk("CSV",()=>{ this.data[it.id]=this.tableData(el); this.csv(it.id); },"Download the table as a CSV file"); }
+      else { mk("PNG",()=>el.tagName==="CANVAS"?this.pngCanvas(el,it.id):this.pngSvg(el,it.id),"Download the figure as it is now, as a PNG image");
+        if(it.csv) mk("CSV",()=>this.csv(it.id),it.tip||"Download the data of the figure as a CSV file"); }
+      el.insertAdjacentElement("afterend",bar); }
+    const st=document.createElement("style"); st.textContent=".expbar{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:4px 0 8px;font:500 11px var(--f-mono,monospace);color:var(--muted)}.expbar button{font:600 11px var(--f-mono,monospace);padding:2px 8px;border-radius:5px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.expbar button:hover{border-color:var(--accent);color:var(--accent)}";
+    document.head.appendChild(st); }
+};
+const DEF={Dt:3, f:100, a:40, U:20, eta:1, V:16.7, p:0.8, phi:0, path:"zigzag", N:1, poff:"none"};
 const SPEC=[
  {k:"Dt",  lab:"Tool diameter D", u:"mm",    min:0.5, max:20,   step:0.1, d:1},
  {k:"f",   lab:"Impact frequency f", u:"Hz", min:1,   max:500,  step:1,   d:0},
@@ -340,7 +404,6 @@ const SPEC=[
  {k:"N",   lab:"Number of passes", u:"–", min:1, max:10, step:1, d:0},
  {k:"path",lab:"Tool path", sel:[["zigzag","Zigzag (back and forth)"],["oneway","One way (same direction)"]]},
  {k:"poff",lab:"Offset between passes", sel:[["none","None (same path)"],["half","Half pitch (p/2 and s/2)"]]},
- {k:"ffac",lab:"Full coverage (100 %), NF L 06-832", sel:[["125","1.25 × base time"],["100","= base time (98 % dented)"]]},
 ];
 const P=Object.assign({},DEF);
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -428,9 +491,10 @@ function build(){
 /* ---------- state ---------- */
 const S={line:0,u:0,idx:0,playing:false,stopAtEnd:false,landed:[],count:0,grid:null,stamp:null,covered:0,dirty:false,frame:0};
 function resetState(){
-  S.line=0;S.u=0;S.idx=0;S.landed=[];S.count=0;S.covered=0;S.stopAtEnd=false;S.hist=[0];
+  S.line=0;S.u=0;S.idx=0;S.landed=[];S.count=0;S.covered=0;S.stopAtEnd=false;S.hist=[0];S.hits=0;S.evo=[{n:0,c:[1,0,0,0],m:0}];
   S.grid=new Uint16Array(Z.NX*Z.NY); S.stamp=new Int32Array(Z.NX*Z.NY).fill(-1); S.depth=new Float32Array(Z.NX*Z.NY);
 }
+let RZN=0; // grid points incremented by the last calls (sum of the local hits)
 function rasterize(x0,y0,dir,id,grid,stamp,depth){
   // marks every grid point inside the union of the contact circles of one impact;
   // if depth is given, keeps the deepest trace of the sphere: z = h - (R - sqrt(R^2 - d^2))
@@ -440,14 +504,14 @@ function rasterize(x0,y0,dir,id,grid,stamp,depth){
     const ix0=Math.max(0,Math.ceil((xc-q.r)/cx-.5)), ix1=Math.min(Z.NX-1,Math.floor((xc+q.r)/cx-.5));
     const iy0=Math.max(0,Math.ceil((y0-q.r)/cy-.5)), iy1=Math.min(Z.NY-1,Math.floor((y0+q.r)/cy-.5));
     for(let iy=iy0;iy<=iy1;iy++){ const dy=(iy+.5)*cy-y0, row=iy*Z.NX, lim=r2-dy*dy; if(lim<0) continue;
-      for(let ix=ix0;ix<=ix1;ix++){ const dx=(ix+.5)*cx-xc; if(dx*dx<=lim){ const g=row+ix; if(stamp[g]!==id){ stamp[g]=id; if(grid[g]===0) add++; grid[g]++; }
+      for(let ix=ix0;ix<=ix1;ix++){ const dx=(ix+.5)*cx-xc; if(dx*dx<=lim){ const g=row+ix; if(stamp[g]!==id){ stamp[g]=id; if(grid[g]===0) add++; grid[g]++; RZN++; }
         if(depth){ const z=q.h-(R-Math.sqrt(R2-dx*dx-dy*dy)); if(z>depth[g]) depth[g]=z; } } } }
   }
   return add;
 }
 function land(L,x,now){
   const id=S.count++;
-  S.covered+=rasterize(x,L.y,L.dir,id,S.grid,S.stamp,S.depth);
+  RZN=0; S.covered+=rasterize(x,L.y,L.dir,id,S.grid,S.stamp,S.depth); S.hits+=RZN;
   S.landed.push({x,y:L.y,dir:L.dir,line:L.idx});
   drawDent(actx,{x,y:L.y,dir:L.dir,line:L.idx});
   if(!reduce) S.flash={x,y:L.y,t:now};
@@ -709,6 +773,7 @@ function drawProfile(id,pts,len,label){
   let l=""; pts.forEach(([p,v],i)=>{ l+=(i?"L":"M")+x(p).toFixed(1)+","+y(v*1000).toFixed(1); });
   el("path",{d:l,fill:"none",stroke:css("--accent"),"stroke-width":2},svg);
   el("line",{x1:L,x2:W-R,y1:y(0),y2:y(0),stroke:css("--ink"),"stroke-width":1.2},svg);
+  EXP.set(id,[label.replace(/,/g,";"),"depth below the initial surface (µm)"],pts.map(([q,v])=>[q,1000*v]));
 }
 
 function drawHeat(){
@@ -745,6 +810,7 @@ function drawHist(h,mean){
   el("path",{d,fill:"none",stroke:css("--random"),"stroke-width":1.5,"stroke-dasharray":"4 3"},svg);
   pois.forEach((p,k)=>el("circle",{cx:L+k*bw+bw/2,cy:y(p),r:3,fill:css("--random")},svg));
   el("text",{x:(L+W-R)/2,y:H-6,"text-anchor":"middle"},svg).textContent="k = number of hits received by a point";
+  EXP.set("hist",["hits k (last = "+TOP+" or more)","piezopeening share of the surface (%)","random impacts, Poisson (%)"],[...h].map((v,k)=>[k,100*v,100*pois[k]]));
 }
 
 /* ---------- coverage vs step-over chart ---------- */
@@ -764,6 +830,7 @@ function drawPChart(pmax){
   path(css("--random"),2,"5 4"); path(css("--theory"),1);
   if(K.r>0){ const pg=2*Math.sqrt(Math.max(0,K.r*K.r-(K.s/2)*(K.s/2))); if(pg<pmax){ el("line",{x1:x(pg),x2:x(pg),y1:y(0),y2:y(100),stroke:css("--muted"),"stroke-dasharray":"2 4"},svg); const nearR=x(pg)>W-R-170; el("text",{x:x(pg)+(nearR?-4:4),y:y(6),"text-anchor":nearR?"end":"start"},svg).textContent="gap-free limit (aligned)"; } }
   const cv=latticeCoverage(P.p,P.phi);
+  EXP.set("pchart",["step-over p (mm)","one pass, lattice (%)","one pass, random impacts (%)"],pCurve.map(q=>[q[0],q[1],q[2]]));
   el("circle",{cx:x(P.p),cy:y(cv),r:5.5,fill:css("--accent"),stroke:css("--surface"),"stroke-width":2},svg);
   document.getElementById("rCovTh").textContent=nf(cv,1)+" %";
 }
@@ -803,28 +870,59 @@ function fillKin(){
   document.getElementById("c5").textContent=K.r>0?"p ≤ "+fmtLen(pg):"–";
   const rate=K.V*P.p; document.getElementById("c6").textContent=nf(rate,1)+" mm²/s · "+(100/rate>=60?nf(100/rate/60,1)+" min":nf(100/rate,1)+" s")+"/cm²";
 }
-// base time in lines: first time the measured zone is 98 % dented (linear within a line, impacts are laid one after the other)
-function baseLines(){ const h=S.hist; for(let k=1;k<h.length;k++) if(h[k]>=0.98) return k-1+(0.98-h[k-1])/Math.max(1e-12,h[k]-h[k-1]); return Infinity; }
 let lastPhase="";
 function updatePhase(){
   let h;
-  const nL=Z.lines.length, perPass=nL/P.N, area=100*S.covered/S.grid.length, tb=baseLines(), xb=isFinite(tb)?(S.line+(S.line<nL?S.u:0))/tb:0, cnf=nfCov(xb,area);
+  const nL=Z.lines.length, perPass=nL/P.N, area=100*S.covered/S.grid.length, cw=100*S.hits/S.grid.length;
   if(K.mode==="none") h="The tool never touches the surface with these settings.";
-  else if(S.line>=nL) h=`Done: <b>${nf(100*S.covered/S.grid.length,1)} %</b> of the measured zone covered after ${P.N} pass${P.N>1?"es":""} (${S.count} impacts). Coverage (NF L 06-832): <b>${nf(cnf,cnf<100?1:0)} %</b>${isFinite(tb)?"":" (98 % not reached)"}.`;
+  else if(S.line>=nL) h=`Done: <b>${nf(100*S.covered/S.grid.length,1)} %</b> of the measured zone covered after ${P.N} pass${P.N>1?"es":""} (${S.count} impacts); weighted coverage (overlaps counted): <b>${nf(cw,0)} %</b>.`;
   else if(!S.playing && S.line===0 && S.u===0) h="Press <b>Play</b>: the tool travels along the lines while the actuator hammers the surface at f. Dents appear every s = V/f.";
   else { const L=Z.lines[S.line]; h=`Pass ${L.pass+1}, line ${(S.line%perPass)+1} of ${perPass}: moving ${L.dir>0?"→":"←"} at ${nf(P.V,1)} mm/s (${nf(P.V*60,0)} mm/min), one impact every ${fmtLen(K.s)}.`; }
   if(h!==lastPhase){ document.getElementById("phase").innerHTML=h; lastPhase=h; }
   document.getElementById("rLines").textContent=Math.min(S.line,nL)+" / "+nL;
   document.getElementById("rImp").textContent=S.count;
   document.getElementById("rCov").textContent=nf(area,1)+" %";
-  document.getElementById("rNF").textContent=nf(cnf,cnf<100?1:0)+" %";
-  document.getElementById("rTb").textContent=isFinite(tb)?nf(tb/perPass,2)+" pass"+(tb/perPass>1?"es":"")+" ("+nf(tb,1)+" lines)":(S.line>=nL?"not reached":"–");
+  document.getElementById("rW").textContent=nf(cw,cw<100?1:0)+" %";
 }
+
+/* ---------- three ways to express the coverage ---------- */
+const EVOCOL=()=>[PAL[0],[156,196,228],[58,130,192],[16,45,100]];
+function gridShares(){ const g=S.grid, n=g.length, c=[0,0,0,0]; let sum=0; for(let i=0;i<n;i++){ const v=g[i]; c[v>3?3:v]++; sum+=v; } return {c:c.map(x=>x/n),m:sum/n}; }
+function recordEvo(){ const r=gridShares(); S.evo.push({n:S.line,c:r.c,m:r.m}); }
+function drawEvo(){ if(!S.evo) return; const perPass=Z.lines.length/P.N, ev=S.evo, nP=P.N;
+  const now=gridShares(), area=100*(1-now.c[0]), mean=100*now.m;
+  document.getElementById("eA").textContent=nf(area,1)+" %"; document.getElementById("eM").textContent=nf(mean,mean<100?1:0)+" %";
+  document.getElementById("eO").textContent=now.m>0?nf(100*(1-(1-now.c[0])/now.m),1)+" %":"–";
+  document.getElementById("eK").textContent=now.c[0]<1?nf(now.m/(1-now.c[0]),2):"–";
+  const cols=EVOCOL(); for(let k=0;k<4;k++) document.getElementById("esw"+k).style.background="rgb("+cols[k].join(",")+")";
+  const L=50,R=16,T=12,B=36,W=560,H=280, x=v=>L+(W-L-R)*v/nP;
+  // stacked shares
+  { const svg=document.getElementById("evoStack"); svg.innerHTML=""; const y=v=>T+(H-T-B)*(1-v);
+    for(let v=0;v<=1.0001;v+=0.25){ el("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:css("--line"),"stroke-width":1},svg); const t=el("text",{x:L-6,y:y(v)+4,"text-anchor":"end","font-size":11,fill:css("--muted")},svg); t.textContent=nf(100*v,0)+" %"; }
+    for(let p=0;p<=nP;p++){ const t=el("text",{x:x(p),y:H-B+16,"text-anchor":"middle","font-size":11,fill:css("--muted")},svg); t.textContent=p; }
+    { const t=el("text",{x:(L+W-R)/2,y:H-4,"text-anchor":"middle","font-size":12,fill:css("--muted")},svg); t.textContent="passes"; }
+    const xs=ev.map(e=>x(e.n/perPass)); let base=ev.map(()=>0);
+    for(let k=3;k>=0;k--){ const top=base.map((b,i)=>b+ev[i].c[k]); let d="M"+xs[0]+","+y(base[0]);
+      for(let i=0;i<ev.length;i++) d+="L"+xs[i].toFixed(1)+","+y(top[i]).toFixed(1); for(let i=ev.length-1;i>=0;i--) d+="L"+xs[i].toFixed(1)+","+y(base[i]).toFixed(1);
+      el("path",{d:d+"Z",fill:"rgb("+cols[k].join(",")+")",stroke:"none"},svg); base=top; }
+    el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"none",stroke:css("--line")},svg);
+    EXP.set("evoStack",["passes","local coverage 0 % (not impacted): share of the area (%)","100 % (impacted once) (%)","200 % (twice) (%)","≥ 300 % (≥ 3 times) (%)"],ev.map(e=>[+(e.n/perPass).toFixed(4),...e.c.map(v=>+(100*v).toFixed(3))])); }
+  // global values
+  { const svg=document.getElementById("evoLines"); svg.innerHTML=""; const pts=ev.map(e=>{ const a=100*(1-e.c[0]); return {p:e.n/perPass,a,m:100*e.m}; });
+    const ymax=Math.max(100,...pts.map(q=>q.m))*1.05, st=niceStepE(ymax/5), y=v=>T+(H-T-B)*(1-v/ymax);
+    for(let v=0;v<=ymax;v+=st){ el("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v===100?css("--muted"):css("--line"),"stroke-width":1,"stroke-dasharray":v===100?"4 3":""},svg); const t=el("text",{x:L-6,y:y(v)+4,"text-anchor":"end","font-size":11,fill:css("--muted")},svg); t.textContent=nf(v,0)+" %"; }
+    for(let p=0;p<=nP;p++){ const t=el("text",{x:x(p),y:H-B+16,"text-anchor":"middle","font-size":11,fill:css("--muted")},svg); t.textContent=p; }
+    { const t=el("text",{x:(L+W-R)/2,y:H-4,"text-anchor":"middle","font-size":12,fill:css("--muted")},svg); t.textContent="passes"; }
+    for(const [k,c] of [["a","--accent"],["m","--theory"]]){ const q=pts; if(!q.length) continue; let d=""; q.forEach((o,i)=>{ d+=(i?"L":"M")+x(o.p).toFixed(1)+","+y(o[k]).toFixed(1); });
+      el("path",{d,fill:"none",stroke:css(c),"stroke-width":2},svg); }
+    el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"none",stroke:css("--line")},svg);
+    EXP.set("evoLines",["passes","coverage = impacted area / initial area (%)","weighted coverage (%)"],pts.map(o=>[+o.p.toFixed(4),+o.a.toFixed(3),+o.m.toFixed(3)])); } }
+function niceStepE(v){ const p=Math.pow(10,Math.floor(Math.log10(v))), m=v/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
 
 /* ---------- loop ---------- */
 function finishLine(now){
   const L=Z.lines[S.line]; while(S.idx<L.imp.length) land(L,L.imp[S.idx++],now);
-  S.line++; S.u=0; S.idx=0; S.hist.push(S.covered/S.grid.length);
+  S.line++; S.u=0; S.idx=0; S.hist.push(S.covered/S.grid.length); recordEvo();
   if(S.line>=Z.lines.length){ S.playing=false; setPlay(); }
   else if(S.stopAtEnd){ S.playing=false; S.stopAtEnd=false; setPlay(); }
 }
@@ -838,7 +936,7 @@ function tick(now){
     if(S.u>=1) finishLine(now);
     else { const x=L.xs+(L.xe-L.xs)*S.u; while(S.idx<L.imp.length && (L.imp[S.idx]-x)*L.dir<=0) land(L,L.imp[S.idx++],now); }
   }
-  if(S.dirty && (++S.frame%4===0)){ drawHeat(); drawDepth(); bareDirty=true; S.dirty=false; }
+  if(S.dirty && (++S.frame%4===0)){ drawHeat(); drawDepth(); drawEvo(); bareDirty=true; S.dirty=false; }
   drawTop(now); drawSide(); updatePhase();
   requestAnimationFrame(tick);
 }
@@ -847,19 +945,19 @@ function tick(now){
 const playBtn=document.getElementById("play");
 function setPlay(){ playBtn.textContent=S.playing?"❚❚ Pause":(S.line>=Z.lines.length?"↻ Replay":"▶ Play"); }
 function restart(keep){
-  derive(); build(); resetState(); PF={ix:null,iy:null}; resize(); buildPal(); drawHeat(); drawDepth(); randomMap(); bareDirty=true;
+  derive(); build(); resetState(); PF={ix:null,iy:null}; resize(); buildPal(); drawHeat(); drawDepth(); randomMap(); drawEvo(); bareDirty=true;
   fillKin(); drawPChart(computeCurve()); lastPhase="";
   S.playing=!!keep; setPlay();
 }
 playBtn.onclick=()=>{ flush(); if(S.line>=Z.lines.length) restart(false); S.playing=!S.playing; S.stopAtEnd=false; setPlay(); };
 document.getElementById("step").onclick=()=>{ flush(); if(S.line>=Z.lines.length) restart(false); S.playing=true; S.stopAtEnd=true; setPlay(); };
-document.getElementById("all").onclick=()=>{ flush(); const now=performance.now(); if(S.line>=Z.lines.length) restart(false); S.stopAtEnd=false; while(S.line<Z.lines.length) finishLine(now); S.playing=false; setPlay(); drawHeat(); drawDepth(); bareDirty=true; };
+document.getElementById("all").onclick=()=>{ flush(); const now=performance.now(); if(S.line>=Z.lines.length) restart(false); S.stopAtEnd=false; while(S.line<Z.lines.length) finishLine(now); S.playing=false; setPlay(); drawHeat(); drawDepth(); drawEvo(); bareDirty=true; };
 document.getElementById("reset").onclick=()=>restart(S.playing);
 document.getElementById("bare").onchange=()=>{ bareDirty=true; };
 document.getElementById("defaults").onclick=()=>{ Object.assign(P,DEF); for(const s of SPEC) sync(s); restart(false); };
 hc.addEventListener("mousemove",e=>{ const b=hc.getBoundingClientRect(); const ix=Math.floor((e.clientX-b.left)/b.width*Z.NX), iy=Math.floor((e.clientY-b.top)/b.height*Z.NY);
   if(ix<0||iy<0||ix>=Z.NX||iy>=Z.NY) return; const v=S.grid[iy*Z.NX+ix];
-  document.getElementById("hover").textContent=`Point (${nf((ix+.5)*Z.cell,3)} mm, ${nf((iy+.5)*Z.cellY,3)} mm): hit ${v} time${v===1?"":"s"}`+(v===0?" (never hit)":""); });
+  document.getElementById("hover").textContent=`Point (${nf((ix+.5)*Z.cell,3)} mm, ${nf((iy+.5)*Z.cellY,3)} mm): hit ${v} time${v===1?"":"s"}, local coverage ${100*v} %`+(v===0?" (never hit)":""); });
 document.getElementById("redraw").onclick=()=>randomMap();
 document.getElementById("pfx").addEventListener("input",e=>{ PF.ix=+e.target.value; drawDepth(); });
 document.getElementById("pfy").addEventListener("input",e=>{ PF.iy=+e.target.value; drawDepth(); });
@@ -870,7 +968,7 @@ dc.addEventListener("mousemove",e=>{ const b=dc.getBoundingClientRect(); const i
   document.getElementById("dhover").textContent=`Point (${nf((ix+.5)*Z.cell,3)} mm, ${nf((iy+.5)*Z.cellY,3)} mm): depth ${nf(v*1000,1)} µm`+(v===0?" (untreated)":""); });
 rc.addEventListener("mousemove",e=>{ if(!RG) return; const b=rc.getBoundingClientRect(); const ix=Math.floor((e.clientX-b.left)/b.width*Z.NX), iy=Math.floor((e.clientY-b.top)/b.height*Z.NY);
   if(ix<0||iy<0||ix>=Z.NX||iy>=Z.NY) return; const v=RG[iy*Z.NX+ix];
-  document.getElementById("rhover").textContent=`Point (${nf((ix+.5)*Z.cell,3)} mm, ${nf((iy+.5)*Z.cellY,3)} mm): hit ${v} time${v===1?"":"s"}`+(v===0?" (never hit)":""); });
+  document.getElementById("rhover").textContent=`Point (${nf((ix+.5)*Z.cell,3)} mm, ${nf((iy+.5)*Z.cellY,3)} mm): hit ${v} time${v===1?"":"s"}, local coverage ${100*v} %`+(v===0?" (never hit)":""); });
 hc.addEventListener("mouseleave",()=>{ document.getElementById("hover").textContent="Hover over the map to read the number of impacts at a point."; });
 
 /* ---------- parameter inputs (slider + number) ---------- */
@@ -897,6 +995,13 @@ for(const s of SPEC){
 let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(resize,120); });
 
 restart(!reduce);
+const gridCSV=(arr,scale,lab)=>{ const cols=["y (mm) \\ x (mm), "+lab]; for(let i=0;i<Z.NX;i++) cols.push(+((i+.5)*Z.cell).toFixed(4)); const rows=[];
+  for(let j=0;j<Z.NY;j++){ const r=[+((j+.5)*Z.cellY).toFixed(4)]; for(let i=0;i<Z.NX;i++) r.push(arr?arr[j*Z.NX+i]*scale:null); rows.push(r); } return {cols,rows}; };
+EXP.grid("heat",()=>gridCSV(S.grid,1,"number of hits"));
+EXP.grid("depth",()=>gridCSV(S.depth,1000,"depth below the initial surface (µm)"));
+EXP.grid("rheat",()=>gridCSV(RG,1,"number of hits, random process"));
+EXP.init("piezopeening-coverage",[{id:"top"},{id:"side"},{id:"heat",csv:true,tip:"Download the number of hits at every point (CSV)"},{id:"hist",csv:true},{id:"evoStack",csv:true},{id:"evoLines",csv:true},{id:"depth",csv:true,tip:"Download the depth at every point (CSV)"},
+  {id:"profY",csv:true},{id:"profX",csv:true},{id:"rough2d"},{id:"rough3d"},{id:"rheat",csv:true,tip:"Download the number of hits of the random process at every point (CSV)"},{id:"cmpTable"},{id:"pchart",csv:true}]);
 requestAnimationFrame(t=>{ last=t; tick(t); });
 })();
 </script>

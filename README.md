@@ -39,9 +39,17 @@ between lines, tool path, number of passes and offset between passes.
 - Normal impact velocity: v_n = 2πf·√(a² − U_off²); impact angle from the normal: atan(V_feed / v_n)
 
 
-## Coverage above 100 % (NF L 06-832)
+## Two definitions of the coverage
 
-The base time t_b is the time needed to dent 98 % of the measured zone, counted in lines travelled. Full coverage (100 %) is 1.25 × t_b (an option sets it to t_b). The readout "Coverage (NF L 06-832)" combines both: it is the dented area up to the base time t_b (98 %), goes from 98 % to 100 % between t_b and 1.25·t_b, and is 100·t / (1.25·t_b) above (200 % = twice the time of full coverage).
+- Coverage C = impacted area / initial area of the measured zone. Overlapping dents count once, so C ≤ 100 %.
+- Local coverage of a point: 0 % if not impacted, 100 % if impacted once, 200 % twice, 300 % three times, …
+- Weighted coverage C_w = area-weighted average of the local coverage = Σ s_k × (100 % × k), where s_k is the share of the area impacted k times. It counts the overlaps and can exceed 100 %. C_w / C is the mean number of impacts on an impacted point.
+
+The time-based coverage of the shot-peening standards (NF L 06-832, SAE J2277) is meant for random impacts and is not used for piezopeening.
+
+Version 2.2 (27 November 2026): the time-based coverage (base time, NF L 06-832) is removed; two definitions are used: the coverage (impacted area / initial area) and the weighted coverage (local coverage 0, 100, 200, 300 %… averaged over the area), with a new panel "Two definitions of the coverage" (shares by local coverage and both coverages versus passes, overlap ratio, mean impacts per impacted point). The hit map gives the local coverage of the point under the cursor.
+
+Version 2.1 (22 November 2026): export of every figure as a PNG image (as shown at that instant) and of the data of every chart, map and table as a CSV file.
 
 Version 2.0 (18 November 2026): 2D roughness of the profiles (Ra, Rq, Rp, Rv, Rt, Rz, Rsk, Rku, RSm, ISO 4287) across and along the feed, and 3D areal roughness of the zone (Sa, Sq, Ssk, Sku, Sp, Sv, Sz, Sdq, Sdr, ISO 25178), computed on the simulated depth map without filtering.
 
